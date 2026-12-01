@@ -101,15 +101,96 @@ else:
 
 print("Fin du calcul de rentabilité\n")
 
-# ---------------------------------------------------------------------------------------------
-# Version abrégée (ternaire)
-# Schéma de construction de ce if :       valeur_si_vrai if condition else valeur_si_faux
-# ----------------------------------------------------------------------------------------------
-# Exemple : bénéfice ou perte affiché directement
-
+# ============================================================
+# L'OPÉRATEUR TERNAIRE : UNE EXPRESSION CONDITIONNELLE
+# ============================================================
+#
+# DÉFINITION
+# Une expression conditionnelle choisit une valeur parmi deux possibilités,
+# selon qu'une condition est vraie ou fausse.
+# On l'appelle couramment « opérateur ternaire » : elle comporte trois éléments :
+# 1) la valeur à produire si la condition est vraie ;
+# 2) la condition à évaluer ;
+# 3) la valeur à produire si la condition est fausse.
+# Le terme « ternaire » signifie donc « à trois éléments »,
+# et non « à trois conditions » ou « à trois résultats possibles ».
+# En Python, le terme précis est « expression conditionnelle ».
+#
+# SYNTAXE
+#     valeur_si_vrai if condition else valeur_si_faux
+#
+# Lecture en français :
+#     « Prendre valeur_si_vrai si condition est vraie,
+#        sinon prendre valeur_si_faux. »
+#
+# MÉTHODE D'ÉVALUATION
+# Même si la condition est écrite au milieu, Python l'évalue EN PREMIER.
+# - Si elle est vraie, il évalue uniquement l'expression à gauche de if.
+# - Sinon, il évalue uniquement l'expression à droite de else.
+# L'expression non retenue n'est pas évaluée.
+# Le résultat choisi peut ensuite être affecté à une variable ou affiché.
+#
+# EXEMPLE 1 : BÉNÉFICE OU PERTE
 benefice = chiffre_affaires - charges
 resultat = "Bénéfice" if benefice >= 0 else "Perte"
 print(f"Résultat de l'exercice : {resultat} ({benefice:.2f} €)\n")
+#
+# Décomposition de la ligne d'affectation :
+# - "Bénéfice" : valeur si vrai ;
+# - benefice >= 0 : condition ;
+# - "Perte" : valeur si faux ;
+# - resultat = : affectation de la valeur choisie, hors de l'expression ternaire.
+#
+# La même affectation peut s'écrire avec une structure classique :
+#     if benefice >= 0:
+#         resultat = "Bénéfice"
+#     else:
+#         resultat = "Perte"
+#
+# Attention au seuil : >= 0 inclut zéro.
+# Pour benefice égal à 0, le texte choisi est donc "Bénéfice".
+# Ce libellé est celui du programme ; zéro représente ici un équilibre.
+#
+# Trois vérifications indépendantes :
+benefice_exemple = 250.0
+print("Bénéfice" if benefice_exemple >= 0 else "Perte")  # Résultat attendu : Bénéfice
+benefice_exemple = -80.0
+print("Bénéfice" if benefice_exemple >= 0 else "Perte")  # Résultat attendu : Perte
+benefice_exemple = 0.0
+print("Bénéfice" if benefice_exemple >= 0 else "Perte")  # Résultat attendu : Bénéfice
+#
+# EXEMPLE 2 : CHOISIR UN NOMBRE DANS UN CONTEXTE RÉSEAU
+# Un outil conserve un délai plus grand quand la liaison est lente.
+liaison_lente_exemple = True
+delai_exemple = 30 if liaison_lente_exemple else 5
+print(delai_exemple)  # Résultat attendu : 30
+# Ici, la condition est directement une variable booléenne.
+# Les deux valeurs possibles peuvent être des nombres, pas seulement du texte.
+#
+# EXEMPLE 3 : UNE SEULE DES DEUX EXPRESSIONS EST ÉVALUÉE
+paquets_exemple = 0
+duree_exemple = 0
+debit_exemple = paquets_exemple / duree_exemple if duree_exemple > 0 else 0
+print(debit_exemple)  # Résultat attendu : 0
+# duree_exemple > 0 est faux : Python choisit 0.
+# La division à gauche n'est pas effectuée ; il n'y a donc pas de division par zéro.
+#
+# DIFFÉRENCE ENTRE UNE EXPRESSION ET UNE STRUCTURE CONDITIONNELLE
+# - Le ternaire produit UNE valeur : il convient à un choix simple et lisible.
+# - if/elif/else organise des BLOCS d'instructions : il convient à plusieurs
+#   traitements, plusieurs instructions ou plusieurs cas métier.
+# - Dans le ternaire, else est obligatoire : il faut prévoir une valeur
+#   lorsque la condition est fausse.
+# - Il n'y a ni deux-points après la condition ni bloc indenté à ouvrir.
+# - L'affectation n'est pas obligatoire : print() peut recevoir directement
+#   la valeur produite, comme dans les exemples ci-dessus.
+# - Éviter d'imbriquer plusieurs ternaires quand cela rend la lecture difficile ;
+#   préférer alors une structure if/elif/else.
+#
+# À RETENIR
+#     resultat = valeur_si_vrai if condition else valeur_si_faux
+# On teste d'abord la condition, on choisit UNE valeur, puis on l'affecte.
+
 
 # ------------------------------------------------------------
 # Contrôle de cohérence d’une facture

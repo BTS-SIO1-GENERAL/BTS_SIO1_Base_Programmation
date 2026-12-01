@@ -80,7 +80,8 @@ Les éléments entre crochets sont optionnels.
 - # : ajoute le préfixe permettant d'identifier la base numérique :
   0b pour le binaire, 0o pour l'octal, 0x pour l'hexadécimal.
   IMPORTANT : # ne choisit pas la base. Ce sont b, o, x ou X qui choisissent
-  l'affichage. # ajoute seulement le préfixe qui rend la base plus visible.
+  l'affichage. Avec les entiers, # ajoute seulement le préfixe de base.
+  Avec g, # conserve les zéros finaux de la partie décimale (voir section 12).
 
 - 0 : placé avant la largeur, comme 05d, complète un nombre par des zéros
   à gauche. Exemple : 42 formaté en 05d devient 00042.
@@ -94,13 +95,16 @@ Les éléments entre crochets sont optionnels.
   Exemple : 1234567 devient 1,234,567.
 
 - .precision :
-  avec f : nombre de chiffres après la virgule ;
+  avec f : nombre de chiffres après le point décimal ;
+  avec e : nombre de chiffres après le point de la mantisse ;
+  avec g : nombre de chiffres significatifs (hors exposant), avant suppression
+           des zéros finaux de la partie décimale ;
   avec s : nombre maximal de caractères affichés.
 
 - type : indique comment afficher la valeur.
   f : flottant en notation fixe
   e : notation scientifique
-  g : notation compacte
+  g : format général (écriture décimale ou scientifique selon le nombre)
   d : entier décimal
   s : chaîne de caractères
   b : entier en binaire
@@ -147,8 +151,26 @@ print(f"|{mot:>8s}|")               # Résultat attendu : |  Python|
 print(f"|{mot:.^10s}|")             # Résultat attendu : |..Python..|
 print(f"|{42:*^8d}|")               # Résultat attendu : |***42***|
 
-# Si la valeur dépasse la largeur minimale, elle n'est pas tronquée :
-print(f"|{'SuperLongMot':4s}|")      # Résultat attendu : |SuperLongMot|
+# COMPRENDRE 4s : UNE LARGEUR MINIMALE DE 4 CARACTÈRES
+# 4 = largeur minimale ; s = affichage d'une chaîne de caractères.
+# Par défaut, une chaîne est alignée à gauche : les espaces sont ajoutés à droite.
+# Les barres | délimitent le champ pour rendre les espaces visibles ;
+# elles ne font pas partie des 4 caractères réservés.
+print(f"|{'IP':4s}|")               # Résultat attendu : |IP  |
+print(f"|{'DNS':4s}|")              # Résultat attendu : |DNS |
+print(f"|{'HTTP':4s}|")             # Résultat attendu : |HTTP|
+print(f"|{'SuperLongMot':4s}|")     # Résultat attendu : |SuperLongMot|
+# IP : 2 caractères + 2 espaces ; DNS : 3 caractères + 1 espace.
+# HTTP : 4 caractères, donc aucun espace supplémentaire.
+# SuperLongMot : plus de 4 caractères, donc le champ s'agrandit sans couper le mot.
+# 4s est utile pour aligner les valeurs courtes dans une colonne d'au moins 4 caractères.
+# Pour une valeur déjà assez longue, 4s n'ajoute aucun espace et ne tronque rien.
+# ATTENTION AU POINT : 4s et .4s n'ont pas le même sens !
+print(f"|{'SuperLongMot':.4s}|")    # Résultat attendu : |Supe|
+# .4s : au MAXIMUM 4 caractères sont conservés (troncature, sans arrondi).
+print(f"|{'IP':4.4s}|")             # Résultat attendu : |IP  |
+print(f"|{'SuperLongMot':4.4s}|")   # Résultat attendu : |Supe|
+# 4.4s combine une largeur minimale de 4 et une longueur maximale de 4.
 
 
 # ============================================================
@@ -369,15 +391,98 @@ print(f"{n:#X}")                    # Résultat attendu : 0X2A
 
 
 # ============================================================
-# 12. NOTATION SCIENTIFIQUE ET COMPACTE
+# 12. NOTATION SCIENTIFIQUE ET FORMAT GÉNÉRAL : e ET g
 # ============================================================
 
+# A. NOTATION SCIENTIFIQUE : e
+# Une valeur s'écrit sous la forme mantisse × 10 puissance exposant.
+# Pour un nombre non nul, la mantisse possède un chiffre non nul avant le point.
+# Exemple : 1.2346e+04 signifie 1.2346 × 10**4, soit 12346.
+# Le format e impose TOUJOURS cette notation.
+# .5e impose exactement 5 chiffres APRÈS LE POINT de la mantisse.
+# L'exposant n'entre pas dans le décompte de la précision.
+
+nombre = 12.34567
+print(f"{nombre:.5e}")              # Résultat attendu : 1.23457e+01
+
+# B. FORMAT GÉNÉRAL : g
+# L'expression « notation compacte » décrit son objectif, mais « format général »
+# est le terme à retenir : g choisit l'écriture décimale ou scientifique.
+# .5g demande un arrondi à 5 CHIFFRES SIGNIFICATIFS AU TOTAL (hors exposant).
+# QUE SIGNIFIE « CHIFFRES SIGNIFICATIFS » ?
+# Pour lire la précision de g, on compte à partir du premier chiffre non nul,
+# avant ET après le point. Les zéros rencontrés ensuite comptent aussi.
+# Le signe, le point décimal et l'exposant ne comptent pas.
+# Les zéros initiaux servent seulement à placer le point : ils ne comptent pas.
+# Exemples d'écritures et de chiffres comptés :
+# 12.345       -> 1, 2, 3, 4, 5 : 5 chiffres significatifs.
+# 0.0012345    -> 1, 2, 3, 4, 5 : 5 chiffres significatifs.
+# 10.203       -> 1, 0, 2, 0, 3 : 5 chiffres significatifs.
+# 1.2345e+06   -> 1, 2, 3, 4, 5 : 5 chiffres significatifs ; exposant exclu.
+# 0.001203     -> 1, 2, 0, 3    : 4 chiffres significatifs.
+# 12.000       -> 1, 2, 0, 0, 0 : 5 chiffres dans cette écriture conservée avec #.
+# Il s'agit ici de la précision d'AFFICHAGE, pas d'une précision de mesure physique.
+# Pour zéro, qui n'a pas de premier chiffre non nul, g affiche par défaut 0.
+# Avec .5g : on arrondit le nombre au niveau du CINQUIÈME chiffre significatif.
+# Les chiffres suivants servent à déterminer cet arrondi, puis ne sont plus affichés.
+
+print(f"{nombre:.5g}")              # Résultat attendu : 12.346
+# Méthode : on conserve 1, 2, 3, 4, 5 ; le chiffre suivant est 6.
+# L'arrondi porte donc 12.345 à 12.346 : 5 chiffres, dont 3 après le point.
+# La précision ne représente donc PAS ici un nombre de décimales.
+
+petit_nombre = 0.001234567
+print(f"{petit_nombre:.5g}")         # Résultat attendu : 0.0012346
+# Les zéros avant le 1 ne comptent pas. On conserve 1, 2, 3, 4, 5 ;
+# le chiffre suivant est 6, donc le dernier chiffre conservé devient 6.
+# On arrondit le nombre conservé : on ne conserve pas une seconde partie arrondie.
+
+# C. MÊME PRÉCISION, TROIS AFFICHAGES DIFFÉRENTS
+compteur = 4321987.0
+print(f"{compteur:.5f}")            # Résultat attendu : 4321987.00000
+print(f"{compteur:.5e}")            # Résultat attendu : 4.32199e+06
+print(f"{compteur:.5g}")            # Résultat attendu : 4.322e+06
+# .5f : 5 chiffres après le point, en notation fixe.
+# .5e : 5 chiffres après le point, en notation scientifique.
+# .5g : arrondi à 5 chiffres significatifs, puis choix de la notation.
+# Pour g : 4321987 s'arrondit à 4322000, soit 4.3220 × 10**6.
+
+# D. POURQUOI LE ZÉRO FINAL DISPARAÎT-IL AVEC g ?
+# Par défaut, g supprime les zéros finaux de la PARTIE DÉCIMALE après arrondi,
+# puis le point si aucune décimale ne reste. Ainsi, 4.3220e+06 devient 4.322e+06.
+# Cela ne supprime ni les zéros nécessaires dans un entier, ni ceux de l'exposant.
+print(f"{12.0:.5g}")                # Résultat attendu : 12
+print(f"{1200.0:.5g}")              # Résultat attendu : 1200
+
+# Avec #, g conserve les zéros finaux et le point décimal.
+print(f"{compteur:#.5g}")           # Résultat attendu : 4.3220e+06
+print(f"{12.0:#.5g}")               # Résultat attendu : 12.000
+# Sans #, .5g peut donc AFFICHER moins de 5 chiffres significatifs.
+
+# E. COMMENT g CHOISIT-IL LA NOTATION ?
+# Pour une précision p > 0, on considère l'exposant exp obtenu en notation
+# scientifique après arrondi à p chiffres significatifs.
+# Si -4 <= exp < p : écriture décimale ; sinon : écriture scientifique.
+# Avec .5g, p vaut 5 : les exposants -4, -3, ..., 4 donnent une écriture décimale.
+print(f"{0.00012345:.5g}")          # Résultat attendu : 0.00012345
+print(f"{0.000012345:.5g}")         # Résultat attendu : 1.2345e-05
+print(f"{12345.0:.5g}")             # Résultat attendu : 12345
+print(f"{123456.0:.5g}")            # Résultat attendu : 1.2346e+05
+
+# F. APPLICATION : LIRE UN RÉSULTAT COMPOSÉ
+b = f"{compteur:.2e}/{compteur:.5g}"
+print(b)                            # Résultat attendu : 4.32e+06/4.322e+06
+# .2e donne 2 décimales ; .5g arrondit à 5 chiffres significatifs.
+
+# Exemples complémentaires :
 grand = 1234567.0
 print(f"{grand:.3e}")               # Résultat attendu : 1.235e+06
 print(f"{grand:.6g}")               # Résultat attendu : 1.23457e+06
 
-# e = notation scientifique.
-# g = choisit une représentation compacte selon la valeur et la précision.
+# À RETENIR : e impose une notation ; g choisit entre deux notations.
+# La précision compte les décimales pour f/e, les chiffres significatifs pour g.
+# Le formatage construit une CHAÎNE : il ne modifie pas le nombre d'origine.
+print(compteur)                     # Résultat attendu : 4321987.0
 
 
 # ============================================================

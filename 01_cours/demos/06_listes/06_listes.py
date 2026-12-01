@@ -263,7 +263,19 @@ for element in ma_liste_g:
 # 9. COMPRÉHENSIONS DE LISTES (LIST COMPREHENSIONS)
 # ----------------------------------------------------------------------------
 # Une compréhension de liste crée une nouvelle liste en UNE expression.
-# Forme générale : [expression for variable in iterable]
+# Sans filtre : [expression for variable in iterable]
+# Avec filtre : [expression for variable in iterable if predicat]
+#
+# Un PRÉDICAT est une propriété testée sur un élément : il est vrai ou faux.
+# Dans cette syntaxe, il sert de CONDITION DE FILTRAGE après le if final.
+# Le prédicat est FACULTATIF : sans ce filtre, chaque élément parcouru
+# contribue à la nouvelle liste.
+# Exemple sans prédicat : [x ** 2 for x in range(1, 11)]
+# Exemple avec prédicat : [x ** 2 for x in range(1, 11) if x % 2 == 0]
+#
+# Lecture proche des mathématiques :
+# « La liste des f(x), pour chaque x du domaine, tel que le prédicat soit vrai. »
+# Un postulat est une proposition admise ; ce n'est pas le terme utilisé ici.
 #
 # iterable : objet que l'on peut parcourir (liste, range, chaîne, etc.).
 # variable : prend successivement les valeurs fournies par l'itération.
@@ -324,7 +336,10 @@ print(liste_a)
 # 9.3. FILTRER les valeurs : if À LA FIN
 # ----------------------------------------------------------------------------
 # Un filtre décide SI un élément doit être conservé.
-# La condition « x % 2 == 0 » est vraie pour les nombres pairs.
+# Le PRÉDICAT « x % 2 == 0 » est la condition de filtrage :
+# il est vrai pour les nombres pairs et faux pour les nombres impairs.
+# Exemple : pour x = 3, il vaut False ; pour x = 4, il vaut True.
+# Le if final conserve uniquement les éléments qui vérifient ce prédicat.
 # La différence avec la transformation : ici on ne modifie pas x ;
 # on garde certains nombres et on exclut les autres.
 
@@ -348,8 +363,44 @@ print(liste_d)
 # Ce mécanisme rappelle filter(), qui conserve les valeurs sélectionnées.
 
 
-# 9.4. CHOISIR une valeur de sortie : if...else À GAUCHE
+# 9.4. COMBINER FILTRAGE ET TRANSFORMATION
 # ----------------------------------------------------------------------------
+# Exemple : la liste des carrés des entiers de 1 à 10 tels que x soit pair.
+#
+# Méthodologie : PARCOURIR, FILTRER, TRANSFORMER.
+# 1. range(1, 11) fournit successivement : 1, 2, 3, 4, 5, 6, 7, 8, 9, 10.
+#    La borne 11 est exclue. range() n'est pas lui-même une liste.
+# 2. Le prédicat x % 2 == 0 sélectionne les nombres : 2, 4, 6, 8, 10.
+#    % donne le reste de la division entière ; un reste nul indique un pair.
+# 3. x ** 2 calcule les carrés des nombres sélectionnés : 4, 16, 36, 64, 100.
+#
+# Ces étapes décrivent le raisonnement. Python traite chaque x à son tour :
+# il teste le prédicat, puis calcule x ** 2 seulement si le test est vrai.
+# Il ne construit pas de listes intermédiaires pour chacune de ces étapes.
+
+carres_pairs = [x ** 2 for x in range(1, 11) if x % 2 == 0]
+print(carres_pairs)
+# Résultat : [4, 16, 36, 64, 100]
+
+# Même traitement avec une boucle classique :
+carres_pairs_classique = []
+for x in range(1, 11):
+    if x % 2 == 0:
+        carres_pairs_classique.append(x ** 2)
+print(carres_pairs_classique)
+# Résultat : [4, 16, 36, 64, 100]
+
+# Le prédicat est FACULTATIF : en supprimant le if final, on calcule
+# le carré de TOUS les nombres parcourus, pairs comme impairs.
+carres_sans_filtre = [x ** 2 for x in range(1, 11)]
+print(carres_sans_filtre)
+# Résultat : [1, 4, 9, 16, 25, 36, 49, 64, 81, 100]
+
+
+# 9.5. CHOISIR une valeur de sortie : if...else À GAUCHE
+# ----------------------------------------------------------------------------
+# La condition du if...else est aussi un prédicat, mais elle sert ici
+# à choisir la valeur produite, sans filtrer les éléments.
 # ATTENTION : ce n'est PAS un filtre ! Tous les nombres sont conservés,
 # mais ils sont remplacés par « EVEN » (pair) ou « ODD » (impair).
 # La syntaxe est : [valeur_si_vrai if condition else valeur_si_faux
@@ -376,6 +427,7 @@ print(liste_e)
 # _ [x ** 2 for x in nombres]              -> TRANSFORMER chaque valeur.
 # _ [x for x in nombres if condition]     -> FILTRER des valeurs.
 # _ [a if condition else b for x in ...]  -> CHOISIR la valeur produite.
+# _ Le prédicat de filtrage (if final) est FACULTATIF.
 # _ Une compréhension crée une NOUVELLE liste ; elle ne modifie pas
 #   automatiquement la liste parcourue.
 # _ Si la logique devient longue ou difficile à lire, préférer une boucle for.
